@@ -1,0 +1,41 @@
+name: Site maintenance
+on:
+  workflow_dispatch:
+    inputs:
+      gsc_token:
+        description: Google site verification token (optional)
+        required: false
+        default: ''
+permissions:
+  contents: write
+jobs:
+  maintain:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Version ad-config, ensure include, add verification
+        env:
+          GSC_TOKEN: ${{ inputs.gsc_token }}
+        run: |
+          python3 - <<'PY'
+          import os, re, glob
+          token=os.environ.get('GSC_TOKEN','').strip()
+          for path in glob.glob('**/*.html', recursive=True):
+              s=open(path,encoding='utf-8').read(); orig=s
+              s=re.sub(r'ad-config\.js(\?v=[^"\' ]*)?', 'ad-config.js?v=20261223b', s)
+              if 'ad-config.js' not in s and '</body>' in s:
+                  prefix='/play-arcade/' if path=='404.html' else ('../' if '/' in path else '')
+                  s=s.replace('</body>', f'<script src="{prefix}assets/js/ad-config.js?v=20261223b" defer></script></body>')
+              if token and path=='index.html':
+                  meta=f'<meta name="google-site-verification" content="{token}">'
+                  s=re.sub(r'<meta name="google-site-verification"[^>]*>', meta, s) if 'google-site-verification' in s else s.replace('</head>', meta+'</head>')
+              if s!=orig: open(path,'w',encoding='utf-8').write(s); print('updated',path)
+              print(path, 'slots', s.count('data-ad-slot'), 'adconfig', s.count('ad-config.js'))
+          PY
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "Version Adsterra config and ensure ads on all pages"
+          git push
