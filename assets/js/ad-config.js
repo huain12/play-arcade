@@ -101,7 +101,7 @@ window.PA_ADS={
     f.scrolling='no'; f.frameBorder='0';
     f.style.cssText='border:0;display:block;margin:0 auto;max-width:100%';
     (window.__paQ=window.__paQ||[]).push([el,u]);if(!window.__paBusy){window.__paBusy=1;setTimeout(function next(){var it=window.__paQ.shift();if(!it){window.__paBusy=0;return}window.atOptions={'key':it[1].key,'format':'iframe','height':it[1].height,'width':it[1].width,'params':{}};var sc=document.createElement('script');sc.src='https://www.highperformanceformat.com/'+it[1].key+'/invoke.js';sc.onload=sc.onerror=function(){setTimeout(next,400)};it[0].appendChild(sc)},50)}
-    el.appendChild(f);
+    /* inline invoke */
   }
 
   function render(el){
