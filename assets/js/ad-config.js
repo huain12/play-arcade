@@ -100,7 +100,7 @@ window.PA_ADS={
     f.title='Advertisement'; f.width=u.width; f.height=u.height;
     f.scrolling='no'; f.frameBorder='0';
     f.style.cssText='border:0;display:block;margin:0 auto;max-width:100%';
-    f.srcdoc='<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;text-align:center;overflow:hidden}</style></head><body><scr'+'ipt>atOptions={\'key\':\''+u.key+'\',\'format\':\'iframe\',\'height\':'+u.height+',\'width\':'+u.width+',\'params\':{}};</scr'+'ipt><scr'+'ipt src="https://www.highperformanceformat.com/'+u.key+'/invoke.js"></scr'+'ipt></body></html>';
+    (window.__paQ=window.__paQ||[]).push([el,u]);if(!window.__paBusy){window.__paBusy=1;setTimeout(function next(){var it=window.__paQ.shift();if(!it){window.__paBusy=0;return}window.atOptions={'key':it[1].key,'format':'iframe','height':it[1].height,'width':it[1].width,'params':{}};var sc=document.createElement('script');sc.src='https://www.highperformanceformat.com/'+it[1].key+'/invoke.js';sc.onload=sc.onerror=function(){setTimeout(next,400)};it[0].appendChild(sc)},50)}
     el.appendChild(f);
   }
 
