@@ -1,0 +1,7 @@
+Title: PlayArcade — Free Online Games
+URL: https://huain12.github.io/play-arcade/
+Short: Play 25 free HTML5 browser games instantly — Snake, Chess, 2048, Flappy Bird, racing and puzzles. No download, no registration.
+Long: PlayArcade is a free HTML5 gaming portal with 25 fully playable games across arcade, puzzle, board, brain, action and sports categories. Every game runs in the browser on mobile and desktop with touch and keyboard controls, difficulty levels, high scores, favorites and fullscreen. No download, no account, no payment.
+Keywords: free online games, HTML5 games, browser games, play snake online, chess online, 2048 game, puzzle games, arcade games
+Categories: Games, Browser Games, HTML5 Games, Online Tools
+Logo: assets/images/logo.svg (capture PNG screenshot of homepage after deployment)

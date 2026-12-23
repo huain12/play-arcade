@@ -1,0 +1,15 @@
+{
+ "name": "PlayArcade \u2014 Free Online Games",
+ "short_name": "PlayArcade",
+ "start_url": ".",
+ "display": "standalone",
+ "background_color": "#070b1a",
+ "theme_color": "#7c3aed",
+ "icons": [
+  {
+   "src": "assets/images/favicon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml"
+  }
+ ]
+}

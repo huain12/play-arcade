@@ -1,0 +1,4 @@
+
+@media(max-width:720px){.main-nav{display:none;position:absolute;top:58px;left:0;right:0;flex-direction:column;background:#0d1433;padding:1rem}
+[data-theme=light] .main-nav{background:#fff}.main-nav.open{display:flex}.menu-btn{display:block;margin-left:auto}
+.grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.thumb{height:105px}.thumb-icon{font-size:3rem}}
