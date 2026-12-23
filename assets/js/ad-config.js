@@ -55,7 +55,7 @@ window.PA_ADS={
       var name='home-before-'+(sec.id||'about');
       if(hasSlot(name)) return;
       var format=(i%2===0)?'728':'300';
-      sec.parentNode.insertBefore(makeSlot(name,format),sec);
+      sec.parentNode.insertBefore(makeSlot(name,format),sec); }); [['home-before-recently','Recently Played','300'],['home-before-recommended','Recommended For You','728'],['home-before-about','Free HTML5 games','300']].forEach(function(t){ if(slotCount()>=10||hasSlot(t[0]))return; var hs=document.querySelectorAll('main h2'); for(var i=0;i<hs.length;i++){ if(hs[i].textContent.indexOf(t[1])>-1){ hs[i].parentNode.insertBefore(makeSlot(t[0],t[2]),hs[i]); break; } } }); (function(){
     });
   }
 
