@@ -1,38 +1,141 @@
 /* Adsterra ONLY - existing adult-OFF units for huain12.github.io (verified in dashboard) */
+/* Layout order (Nasee): homepage = 10 placements; game page = top banner below
+   header + left/right hanging sticky rails (wide desktop only) + below-player +
+   below-instructions + footer. Ads never overlay the player or its controls. */
 window.PA_ADS={
- enabled:true,
- units:{
-  banner300:{id:32898933,width:300,height:250,key:'be7ffe4332e1e87ba5976d1004d75a06'},
-  banner728:{id:32898931,width:728,height:90,key:'6755d3ffc65410494851128eed08e20b'},
-  banner320:{id:32919263,width:320,height:50,key:'d90710f9bdbdefa067ce5533aef09953'}
- },
- socialBar:{id:32898930,src:'https://bauval.org/14/88e8881042755d8248bdf68f71172ccb'}
+  enabled:true,
+  units:{
+    banner300:{id:32898933,width:300,height:250,key:'be7ffe4332e1e87ba5976d1004d75a06'},
+    banner728:{id:32898931,width:728,height:90,key:'6755d3ffc65410494851128eed08e20b'},
+    banner320:{id:32919263,width:320,height:50,key:'d90710f9bdbdefa067ce5533aef09953'}
+  },
+  socialBar:{id:32898930,src:'https://bauval.org/14/88e8881042755d8248bdf68f71172ccb'}
 };
 (function(){
- var cfg=window.PA_ADS; if(!cfg.enabled)return;
- function unitFor(slot){
-  var w=Math.min(window.innerWidth||728,document.documentElement.clientWidth||728);
-  if(slot==='between'||slot==='below-player'||slot==='sidebar') return w>=320?cfg.units.banner300:cfg.units.banner320;
-  return w>=760?cfg.units.banner728:cfg.units.banner320;
- }
- function render(el){
-  var slot=el.getAttribute('data-ad-slot')||'footer';
-  var u=unitFor(slot);
-  el.style.textAlign='center'; el.style.margin='16px auto'; el.style.maxWidth='100%'; el.style.overflow='hidden';
-  el.setAttribute('aria-label','Advertisement');
-  el.innerHTML='<span style="display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.65;margin:0 auto 6px">Advertisement</span>';
-  var f=document.createElement('iframe');
-  f.title='Advertisement'; f.width=u.width; f.height=u.height; f.scrolling='no'; f.frameBorder='0';
-  f.style.cssText='border:0;display:block;margin:0 auto;max-width:100%';
-  f.srcdoc='<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;text-align:center;overflow:hidden}</style></head><body><scr'+'ipt>atOptions={\'key\':\''+u.key+'\',\'format\':\'iframe\',\'height\':'+u.height+',\'width\':'+u.width+',\'params\':{}};</scr'+'ipt><scr'+'ipt src="https://bauval.org/22/'+u.key+'"></scr'+'ipt></body></html>';
-  el.appendChild(f);
- }
- function init(){
-  document.querySelectorAll('[data-ad-slot]').forEach(render);
-  if(cfg.socialBar&&!document.querySelector('script[data-pa-social]')){
-   var s=document.createElement('script'); s.async=true; s.src=cfg.socialBar.src; s.setAttribute('data-pa-social','32898930');
-   document.body.appendChild(s);
+  var cfg=window.PA_ADS; if(!cfg.enabled) return;
+  var WIDE='(min-width:1750px)';
+
+  function injectCss(){
+    if(document.getElementById('pa-ad-style')) return;
+    var s=document.createElement('style'); s.id='pa-ad-style';
+    s.textContent=
+      '.ad-slot{display:flex!important;flex-direction:column;align-items:center;justify-content:center;'+ 
+      'text-align:center;margin:18px auto!important;max-width:100%;overflow:hidden;clear:both}'+ 
+      '.ad-slot iframe{border:0;display:block;margin:0 auto;max-width:100%}'+ 
+      '.pa-ad-label{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.65;margin:0 auto 6px;text-align:center}'+ 
+      '.pa-hanging{display:none!important}'+ 
+      '@media '+WIDE+'{'+ 
+        '.pa-hanging{display:flex!important;position:fixed;top:92px;width:300px;z-index:20;margin:0!important}'+ 
+        '.pa-hanging-left{left:10px}.pa-hanging-right{right:10px}'+ 
+        '.pa-hanging iframe{margin:0 auto 10px}'+ 
+      '}';
+    document.head.appendChild(s);
   }
- }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+
+  function makeSlot(name,format,cls){
+    var d=document.createElement('div');
+    d.className='ad-slot'+(cls?' '+cls:'');
+    d.setAttribute('data-ad-slot',name);
+    if(format) d.setAttribute('data-ad-format',format);
+    d.innerHTML='<span class="pa-ad-label">Advertisement</span>';
+    return d;
+  }
+  function hasSlot(name){ return !!document.querySelector('[data-ad-slot="'+name+'"]'); }
+  function slotCount(){ return document.querySelectorAll('[data-ad-slot]').length; }
+
+  /* Homepage: existing header + between + footer (3) plus one placement before
+     each remaining section (featured/new/favorites/recently/recommended/
+     all-games/about) = 10 placements total. Capped at 10. */
+  function ensureHomepage(){
+    if(!document.querySelector('.hero')) return;
+    var sections=Array.prototype.slice.call(document.querySelectorAll('main > section'))
+      .filter(function(sec){ return !sec.classList.contains('hero') && sec.id!=='popular'; });
+    sections.forEach(function(sec,i){
+      if(slotCount()>=10) return;
+      var name='home-before-'+(sec.id||'about');
+      if(hasSlot(name)) return;
+      var format=(i%2===0)?'728':'300';
+      sec.parentNode.insertBefore(makeSlot(name,format),sec);
+    });
+  }
+
+  /* Game pages: guarantee top / below-player / below-instructions / footer,
+     then add hanging left+right rails. Rails are fixed in the empty side
+     margins only on >=1750px screens, so they cannot cover the player,
+     Start button or controls; on mobile they are hidden and not rendered. */
+  function ensureGamePage(){
+    var wrap=document.querySelector('.game-wrap');
+    if(!wrap || !document.querySelector('.player-box')) return;
+    if(!hasSlot('header')) wrap.parentNode.insertBefore(makeSlot('header','728'),wrap);
+    if(!hasSlot('below-player')){
+      var anchor=document.querySelector('.controls')||document.querySelector('.player-box');
+      anchor.parentNode.insertBefore(makeSlot('below-player','300'),anchor.nextSibling);
+    }
+    if(!hasSlot('below-instructions')){
+      var related=document.querySelector('main > section');
+      if(related) related.parentNode.insertBefore(makeSlot('below-instructions','728'),related);
+    }
+    if(!hasSlot('footer')){
+      var footer=document.querySelector('.site-footer');
+      if(footer) footer.insertBefore(makeSlot('footer','728'),footer.firstChild);
+    }
+    ['left','right'].forEach(function(side){
+      var name='hanging-'+side;
+      if(!hasSlot(name)) document.body.appendChild(makeSlot(name,'300','pa-hanging pa-hanging-'+side));
+    });
+  }
+
+  function unitFor(el){
+    var slot=el.getAttribute('data-ad-slot')||'footer';
+    var format=el.getAttribute('data-ad-format');
+    var w=Math.min(window.innerWidth||728,document.documentElement.clientWidth||728);
+    if(slot.indexOf('hanging-')===0) return cfg.units.banner300;
+    if(format==='300'||slot==='between'||slot==='below-player'||slot==='sidebar')
+      return w>=320?cfg.units.banner300:cfg.units.banner320;
+    return w>=760?cfg.units.banner728:cfg.units.banner320;
+  }
+
+  function addIframe(el,u){
+    var f=document.createElement('iframe');
+    f.title='Advertisement'; f.width=u.width; f.height=u.height;
+    f.scrolling='no'; f.frameBorder='0';
+    f.style.cssText='border:0;display:block;margin:0 auto;max-width:100%';
+    f.srcdoc='<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;text-align:center;overflow:hidden}</style></head><body><scr'+'ipt>atOptions={\'key\':\''+u.key+'\',\'format\':\'iframe\',\'height\':'+u.height+',\'width\':'+u.width+',\'params\':{}};</scr'+'ipt><scr'+'ipt src="//www.highperformanceformat.com/'+u.key+'/invoke.js"></scr'+'ipt></body></html>';
+    el.appendChild(f);
+  }
+
+  function render(el){
+    if(el.getAttribute('data-pa-rendered')) return;
+    var slot=el.getAttribute('data-ad-slot')||'footer';
+    el.setAttribute('aria-label','Advertisement');
+    if(!el.querySelector('.pa-ad-label'))
+      el.innerHTML='<span class="pa-ad-label">Advertisement</span>';
+    if(slot.indexOf('hanging-')===0 && !window.matchMedia(WIDE).matches){
+      /* Mobile/tablet/narrow desktop: keep the labelled placement in the DOM
+         but do not render a creative that could overlap the game. If the
+         window is widened past the breakpoint, render it then. */
+      var mq=window.matchMedia(WIDE);
+      var onWide=function(){ if(mq.matches){ mq.removeEventListener('change',onWide); render(el); } };
+      if(mq.addEventListener) mq.addEventListener('change',onWide);
+      return;
+    }
+    el.setAttribute('data-pa-rendered','1');
+    var u=unitFor(el);
+    addIframe(el,u);
+    /* Hanging rail: two stacked 300x250 units form the tall side column. */
+    if(slot.indexOf('hanging-')===0) addIframe(el,u);
+  }
+
+  function init(){
+    injectCss();
+    ensureHomepage();
+    ensureGamePage();
+    document.querySelectorAll('[data-ad-slot]').forEach(render);
+    if(cfg.socialBar && !document.querySelector('script[data-pa-social]')){
+      var s=document.createElement('script'); s.async=true; s.src=cfg.socialBar.src;
+      s.setAttribute('data-pa-social','32898930');
+      document.body.appendChild(s);
+    }
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
 })();
