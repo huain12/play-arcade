@@ -13,29 +13,48 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Version ad-config, ensure include, add verification
+      - name: Update pages and pin image
         env:
           GSC_TOKEN: ${{ inputs.gsc_token }}
         run: |
+          pip install -q pillow
           python3 - <<'PY'
           import os, re, glob
+          from PIL import Image, ImageDraw, ImageFont
+          img=Image.new('RGB',(1000,1500),(13,16,48)); d=ImageDraw.Draw(img)
+          def font(sz,bold=True):
+              p='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf' if bold else '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
+              return ImageFont.truetype(p,sz)
+          d.rounded_rectangle([60,60,940,1440],40,outline=(124,58,237),width=8)
+          for i,c in enumerate([(239,68,68),(245,158,11),(34,197,94),(59,130,246),(168,85,247)]):
+              d.ellipse([140+i*150,150,250+i*150,260],fill=c)
+          lines=[('PlayArcade',110,(255,255,255)),('25 FREE ONLINE',72,(250,204,21)),('GAMES',72,(250,204,21)),('Play instantly in',48,(226,232,240)),('your browser',48,(226,232,240)),('Snake - Chess',54,(147,197,253)),('Sudoku - Racing',54,(147,197,253)),('2048 - Blocks - More',48,(147,197,253)),('No download',52,(134,239,172)),('No sign-up',52,(134,239,172))]
+          y=340
+          for t,sz,c in lines:
+              f=font(sz); w=d.textlength(t,font=f); d.text(((1000-w)/2,y),t,font=f,fill=c); y+=sz+42
+          img.save('assets/images/play-arcade-pin.png')
           token=os.environ.get('GSC_TOKEN','').strip()
-          for path in glob.glob('**/*.html', recursive=True):
+          for path in glob.glob('**/*.html',recursive=True):
+              if path.startswith('google'): continue
               s=open(path,encoding='utf-8').read(); orig=s
-              s=re.sub(r'ad-config\.js(\?v=[^"\' ]*)?', 'ad-config.js?v=20261223b', s)
+              s=re.sub(r'ad-config\.js(\?v=[^"\' ]*)?','ad-config.js?v=20261223b',s)
               if 'ad-config.js' not in s and '</body>' in s:
                   prefix='/play-arcade/' if path=='404.html' else ('../' if '/' in path else '')
-                  s=s.replace('</body>', f'<script src="{prefix}assets/js/ad-config.js?v=20261223b" defer></script></body>')
-              if token and path=='index.html':
-                  meta=f'<meta name="google-site-verification" content="{token}">'
-                  s=re.sub(r'<meta name="google-site-verification"[^>]*>', meta, s) if 'google-site-verification' in s else s.replace('</head>', meta+'</head>')
+                  s=s.replace('</body>',f'<script src="{prefix}assets/js/ad-config.js?v=20261223b" defer></script></body>')
+              if path=='index.html':
+                  og='<meta property="og:image" content="https://huain12.github.io/play-arcade/assets/images/play-arcade-pin.png">'
+                  s=re.sub(r'<meta property="og:image"[^>]*>',og,s) if 'og:image' in s else s.replace('</head>',og+'</head>')
+                  if token:
+                      meta=f'<meta name="google-site-verification" content="{token}">'
+                      s=re.sub(r'<meta name="google-site-verification"[^>]*>',meta,s) if 'google-site-verification' in s else s.replace('</head>',meta+'</head>')
               if s!=orig: open(path,'w',encoding='utf-8').write(s); print('updated',path)
-              print(path, 'slots', s.count('data-ad-slot'), 'adconfig', s.count('ad-config.js'))
+              print(path,'slots',s.count('data-ad-slot'),'adconfig',s.count('ad-config.js'))
           PY
       - name: Commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -A
-          git diff --cached --quiet || git commit -m "Version Adsterra config and ensure ads on all pages"
+          git diff --cached --quiet || git commit -m "Version ads, ensure all pages, add pin image"
+          git pull --rebase origin main || true
           git push
