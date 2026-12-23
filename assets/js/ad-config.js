@@ -139,3 +139,68 @@ window.PA_ADS={
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
 })();
+
+/* Collapse empty ad slots: filled ads keep full height, no-fill slots stop leaving a blank gap.
+   Space stays reserved while a slot's invoke script loads (low layout shift). If no creative
+   (iframe/img/etc. at least 20px tall) appears within 6s of that script being added, the slot
+   collapses completely; a late fill re-expands it. Sequential ad loading is unchanged. */
+(function () {
+  var GRACE_MS = 6000;      // after a slot's invoke script is added
+  var NO_SCRIPT_MS = 25000; // slot queued/stalled with no invoke script at all
+  var seen = new WeakMap();
+  function hasCreative(el) {
+    var nodes = el.querySelectorAll('iframe,img,video,canvas,object,embed,a');
+    for (var i = 0; i < nodes.length; i++) {
+      var n = nodes[i], r = n.getBoundingClientRect();
+      var declared = parseInt(n.getAttribute('height') || (n.style && n.style.height) || '0', 10);
+      if ((r.height >= 20 && r.width >= 20) || declared >= 20) return true;
+    }
+    return false;
+  }
+  function setState(el, state) {
+    if (el.getAttribute('data-ad-state') === state) return;
+    el.setAttribute('data-ad-state', state);
+    if (state === 'filled') {
+      el.classList.remove('ad-empty');
+      el.style.minHeight = '0px'; // height = label + creative, no extra reserved gap
+    } else if (state === 'empty') {
+      el.classList.add('ad-empty');
+    } else {
+      el.classList.remove('ad-empty');
+    }
+  }
+  var last = 0, pending = null;
+  function tick() {
+    var now = Date.now();
+    if (now - last < 400) {
+      if (!pending) pending = setTimeout(function () { pending = null; tick(); }, 400);
+      return;
+    }
+    last = now;
+    document.querySelectorAll('.ad-slot').forEach(function (el) {
+      if (hasCreative(el)) { setState(el, 'filled'); return; }
+      if (el.getAttribute('data-ad-state') === 'filled') return;
+      var rec = seen.get(el);
+      if (!rec) { rec = { slotAt: now, scriptAt: 0 }; seen.set(el, rec); }
+      if (!rec.scriptAt && el.querySelector('script')) {
+        rec.scriptAt = now;
+        if (el.getAttribute('data-ad-state') === 'empty') setState(el, 'loading');
+      }
+      var waited = rec.scriptAt ? now - rec.scriptAt : now - rec.slotAt;
+      var limit = rec.scriptAt ? GRACE_MS : NO_SCRIPT_MS;
+      if (waited >= limit) setState(el, 'empty');
+    });
+  }
+  function start() {
+    var st = document.createElement('style');
+    st.textContent = '.ad-slot.ad-empty{display:none!important}';
+    document.head.appendChild(st);
+    tick();
+    var iv = setInterval(tick, 500);
+    var mo = new MutationObserver(tick);
+    mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'height', 'width'] });
+    setTimeout(function () { clearInterval(iv); mo.disconnect(); tick(); }, 90000);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
