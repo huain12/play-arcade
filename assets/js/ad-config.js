@@ -7,25 +7,25 @@ window.PA_ADS={
   units:{
     banner300:{id:32898933,width:300,height:250,key:'be7ffe4332e1e87ba5976d1004d75a06'},
     banner728:{id:32898931,width:728,height:90,key:'6755d3ffc65410494851128eed08e20b'},
-    banner320:{id:32919263,width:320,height:50,key:'d90710f9bdbdefa067ce5533aef09953'}
+    banner320:{id:32919263,width:320,height:50,key:'d90710f9bdbdefa067ce5533aef09953'},banner160:{id:32898932,width:160,height:600,key:'3e3b26fb7e9cc0a75297592d825a96c0'}
   },
   socialBar:{id:32898930,src:'https://bauval.org/14/88e8881042755d8248bdf68f71172ccb'}
 };
 (function(){
   var cfg=window.PA_ADS; if(!cfg.enabled) return;
-  var WIDE='(min-width:1750px)';
+  var WIDE='(min-width:1550px)';
 
   function injectCss(){
     if(document.getElementById('pa-ad-style')) return;
     var s=document.createElement('style'); s.id='pa-ad-style';
     s.textContent=
-      '.ad-slot{display:flex!important;flex-direction:column;align-items:center;justify-content:center;'+ 
+      '.ad-slot{min-height:107px}.ad-slot[data-ad-format="300"]{min-height:267px}.pa-hanging{min-height:617px}.ad-slot{display:flex!important;flex-direction:column;align-items:center;justify-content:center;'+ 
       'text-align:center;margin:18px auto!important;max-width:100%;overflow:hidden;clear:both}'+ 
       '.ad-slot iframe{border:0;display:block;margin:0 auto;max-width:100%}'+ 
       '.pa-ad-label{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.65;margin:0 auto 6px;text-align:center}'+ 
       '.pa-hanging{display:none!important}'+ 
       '@media '+WIDE+'{'+ 
-        '.pa-hanging{display:flex!important;position:fixed;top:92px;width:300px;z-index:20;margin:0!important}'+ 
+        '.pa-hanging{display:flex!important;position:fixed;top:92px;width:160px;z-index:20;margin:0!important}'+ 
         '.pa-hanging-left{left:10px}.pa-hanging-right{right:10px}'+ 
         '.pa-hanging iframe{margin:0 auto 10px}'+ 
       '}';
@@ -79,9 +79,9 @@ window.PA_ADS={
       var footer=document.querySelector('.site-footer');
       if(footer) footer.insertBefore(makeSlot('footer','728'),footer.firstChild);
     }
-    ['left','right'].forEach(function(side){
+    ['right'].forEach(function(side){
       var name='hanging-'+side;
-      if(!hasSlot(name)) document.body.appendChild(makeSlot(name,'300','pa-hanging pa-hanging-'+side));
+      if(!hasSlot(name)) document.body.appendChild(makeSlot(name,'160','pa-hanging pa-hanging-'+side));
     });
   }
 
@@ -89,7 +89,7 @@ window.PA_ADS={
     var slot=el.getAttribute('data-ad-slot')||'footer';
     var format=el.getAttribute('data-ad-format');
     var w=Math.min(window.innerWidth||728,document.documentElement.clientWidth||728);
-    if(slot.indexOf('hanging-')===0) return cfg.units.banner300;
+    if(slot.indexOf('hanging-')===0) return cfg.units.banner160;
     if(format==='300'||slot==='between'||slot==='below-player'||slot==='sidebar')
       return w>=320?cfg.units.banner300:cfg.units.banner320;
     return w>=760?cfg.units.banner728:cfg.units.banner320;
@@ -123,7 +123,7 @@ window.PA_ADS={
     var u=unitFor(el);
     addIframe(el,u);
     /* Hanging rail: two stacked 300x250 units form the tall side column. */
-    if(slot.indexOf('hanging-')===0) addIframe(el,u);
+    /* single Banner 160x600 unit 32898932 per side rail */
   }
 
   function init(){
