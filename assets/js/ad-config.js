@@ -9,7 +9,7 @@ window.PA_ADS={
     banner728:{id:32898931,width:728,height:90,key:'6755d3ffc65410494851128eed08e20b'},
     banner320:{id:32919263,width:320,height:50,key:'d90710f9bdbdefa067ce5533aef09953'},banner160:{id:32898932,width:160,height:600,key:'3e3b26fb7e9cc0a75297592d825a96c0'}
   },
-  socialBar:{id:32898930,src:'https://bauval.org/14/88e8881042755d8248bdf68f71172ccb'}
+  socialBar:{id:32898930,src:'https://www.highperformanceformat.com/88e8881042755d8248bdf68f71172ccb/invoke.js'}
 };
 (function(){
   var cfg=window.PA_ADS; if(!cfg.enabled) return;
@@ -100,7 +100,7 @@ window.PA_ADS={
     f.title='Advertisement'; f.width=u.width; f.height=u.height;
     f.scrolling='no'; f.frameBorder='0';
     f.style.cssText='border:0;display:block;margin:0 auto;max-width:100%';
-    f.srcdoc='<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;text-align:center;overflow:hidden}</style></head><body><scr'+'ipt>atOptions={\'key\':\''+u.key+'\',\'format\':\'iframe\',\'height\':'+u.height+',\'width\':'+u.width+',\'params\':{}};</scr'+'ipt><scr'+'ipt src="https://bauval.org/22/'+u.key+'/invoke.js"></scr'+'ipt></body></html>';
+    f.srcdoc='<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;text-align:center;overflow:hidden}</style></head><body><scr'+'ipt>atOptions={\'key\':\''+u.key+'\',\'format\':\'iframe\',\'height\':'+u.height+',\'width\':'+u.width+',\'params\':{}};</scr'+'ipt><scr'+'ipt src="https://www.highperformanceformat.com/'+u.key+'/invoke.js"></scr'+'ipt></body></html>';
     el.appendChild(f);
   }
 
