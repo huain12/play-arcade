@@ -100,7 +100,7 @@ window.PA_ADS={
     f.title='Advertisement'; f.width=u.width; f.height=u.height;
     f.scrolling='no'; f.frameBorder='0';
     f.style.cssText='border:0;display:block;margin:0 auto;max-width:100%';
-    f.srcdoc='<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;text-align:center;overflow:hidden}</style></head><body><scr'+'ipt>atOptions={\'key\':\''+u.key+'\',\'format\':\'iframe\',\'height\':'+u.height+',\'width\':'+u.width+',\'params\':{}};</scr'+'ipt><scr'+'ipt src="//www.highperformanceformat.com/'+u.key+'/invoke.js"></scr'+'ipt></body></html>';
+    f.srcdoc='<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;text-align:center;overflow:hidden}</style></head><body><scr'+'ipt>atOptions={\'key\':\''+u.key+'\',\'format\':\'iframe\',\'height\':'+u.height+',\'width\':'+u.width+',\'params\':{}};</scr'+'ipt><scr'+'ipt src="https://bauval.org/22/'+u.key+'/invoke.js"></scr'+'ipt></body></html>';
     el.appendChild(f);
   }
 
