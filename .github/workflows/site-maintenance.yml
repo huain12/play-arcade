@@ -37,10 +37,10 @@ jobs:
           for path in glob.glob('**/*.html',recursive=True):
               if path.startswith('google'): continue
               s=open(path,encoding='utf-8').read(); orig=s
-              s=re.sub(r'ad-config\.js(\?v=[^"\' ]*)?','ad-config.js?v=20261223e',s)
+              s=re.sub(r'ad-config\.js(\?v=[^"\' ]*)?','ad-config.js?v=20261223f',s)
               if 'ad-config.js' not in s and '</body>' in s:
                   prefix='/play-arcade/' if path=='404.html' else ('../' if '/' in path else '')
-                  s=s.replace('</body>',f'<script src="{prefix}assets/js/ad-config.js?v=20261223e" defer></script></body>')
+                  s=s.replace('</body>',f'<script src="{prefix}assets/js/ad-config.js?v=20261223f" defer></script></body>')
               if path=='index.html':
                   og='<meta property="og:image" content="https://huain12.github.io/play-arcade/assets/images/play-arcade-pin.png">'
                   s=re.sub(r'<meta property="og:image"[^>]*>',og,s) if 'og:image' in s else s.replace('</head>',og+'</head>')
